@@ -7,6 +7,7 @@ import { rateLimitShared } from "@/lib/rate-limit";
 import { featureEnabled } from "@/lib/feature-flags";
 import { getDurationTiers } from "@/lib/subscription-duration-config";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { publicOrigin } from "@/lib/request-origin";
 
 /**
  * Shared assessment-checkout logic. Lives in a lib module (not a route file)
@@ -108,7 +109,7 @@ export async function createAssessmentCheckout(
       try {
         const admin = createAdminClient();
         const { data, error } = await admin.auth.admin.inviteUserByEmail(value.email, {
-          redirectTo: `${req.nextUrl.origin}/auth/callback?next=/account/assessments`,
+          redirectTo: `${publicOrigin(req)}/auth/callback?next=/account/assessments`,
           data: { full_name: value.fullName, preferred_language: value.locale },
         });
         if (!error && data.user) authUserId = data.user.id;

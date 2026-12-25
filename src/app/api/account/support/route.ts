@@ -13,6 +13,7 @@ import { validateRelatedOwnership } from "@/lib/hospitality-support/repository";
 import { safeIntegrationError } from "@/lib/hospitality-support/security";
 import { syncConversation } from "@/lib/hospitality-support/sync";
 import { SUPPORT_CATEGORIES, type SupportCategory, type SupportRequestRow } from "@/lib/hospitality-support/types";
+import { publicOrigin } from "@/lib/request-origin";
 
 type CustomerRow = {
   id: string;
@@ -115,7 +116,7 @@ export async function POST(req: NextRequest) {
     }
     if (!supportRequest) throw new Error("support_request_insert_failed");
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.APP_BASE_URL || req.nextUrl.origin;
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.APP_BASE_URL || publicOrigin(req);
     const created = await createSupportConversation({
       subject,
       description,

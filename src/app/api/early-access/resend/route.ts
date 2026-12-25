@@ -7,6 +7,7 @@ import { generateVerificationToken, hashToken, tokenExpiry } from "@/lib/early-a
 import { recentTokenCount } from "@/lib/early-access/persistence";
 import { sendVerificationEmail } from "@/lib/early-access/email";
 import { isLocale, defaultLocale, type Locale } from "@/i18n/config";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
 
     const emailLocale: Locale = lead.preferred_language && isLocale(lead.preferred_language)
       ? lead.preferred_language : locale;
-    await sendVerificationEmail({ email: lead.email, token, locale: emailLocale, baseUrl: req.nextUrl.origin });
+    await sendVerificationEmail({ email: lead.email, token, locale: emailLocale, baseUrl: publicOrigin(req) });
   } catch {
     console.error("[early-access/resend] failed");
   }

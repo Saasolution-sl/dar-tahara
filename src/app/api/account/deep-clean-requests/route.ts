@@ -8,6 +8,7 @@ import { sendTransactionalEmail } from "@/lib/transactional-email";
 import { getDurationTiers } from "@/lib/subscription-duration-config";
 import { findDurationTier } from "@/lib/subscription-duration";
 import type { Locale } from "@/i18n/config";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest) {
       locale,
       amountCents: priceCents,
       requestedDate: result.value.requestedDate,
-      requestOrigin: req.nextUrl.origin,
+      requestOrigin: publicOrigin(req),
     });
     await serviceUpdate("deep_clean_requests", `id=eq.${requestId}`, { stripe_checkout_session_id: session.id });
     return NextResponse.json({ ok: true, id: requestId, isFree: false, checkoutUrl: session.url });
