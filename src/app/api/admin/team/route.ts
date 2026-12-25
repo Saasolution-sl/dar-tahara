@@ -4,6 +4,7 @@ import { authorizeApi } from "@/lib/portal-auth";
 import { isSameOrigin } from "@/lib/request-security";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { serviceInsert, serviceSelect, serviceUpsert } from "@/lib/supabase-rpc";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
   const employeeNumber = `${EMPLOYEE_PREFIX[role]}-${new Date().getFullYear()}-${randomBytes(3).toString("hex").toUpperCase()}`;
   const admin = createAdminClient();
   const invited = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin}/reset-password`,
+    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || publicOrigin(req)}/reset-password`,
     data: { full_name: fullName, invited_profile: role },
   });
   if (invited.error || !invited.data.user) {

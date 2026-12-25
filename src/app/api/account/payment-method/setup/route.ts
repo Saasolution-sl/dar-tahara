@@ -13,6 +13,7 @@ import {
   serviceInsert,
   serviceUpdate,
 } from "@/lib/supabase-rpc";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest) {
       customerId: stripeCustomerId,
       darTaharaCustomerId: customerId,
       locale,
-      requestOrigin: req.nextUrl.origin,
+      requestOrigin: publicOrigin(req),
     });
     if (!session.url) throw new Error("stripe_checkout_url_missing");
 

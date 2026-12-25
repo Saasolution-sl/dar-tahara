@@ -18,6 +18,7 @@ import {
   updateSignupSession,
 } from "@/lib/early-access/funnel-server";
 import { isOpaqueToken, isSessionId, type SessionCredentials } from "@/lib/early-access/funnel";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -104,7 +105,7 @@ export async function POST(req: NextRequest) {
   await completeSignupSession(sessionCredentials(body), leadId).catch(() => {});
 
   // ── From here the lead is SAFE. Everything below is best-effort. ──────────────
-  const origin = new URL(req.url).origin;
+  const origin = publicOrigin(req);
 
   // Verification email (operational, not marketing).
   let verificationSent = false;

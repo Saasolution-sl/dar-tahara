@@ -11,6 +11,7 @@ import {
 } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 import { serviceInsert } from "@/lib/supabase-rpc";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -102,7 +103,7 @@ export async function POST(req: NextRequest) {
       createBillingPortalSession({
         customerId: customer.stripe_customer_id,
         locale,
-        returnUrl: `${req.nextUrl.origin}/account/profile`,
+        returnUrl: `${publicOrigin(req)}/account/profile`,
       }),
     ]);
     await serviceInsert("audit_logs", {
