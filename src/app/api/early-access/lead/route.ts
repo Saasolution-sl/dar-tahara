@@ -14,6 +14,7 @@ import { persistEarlyAccessLead } from "@/lib/early-access/lead-persistence";
 import { validateEarlyAccessLead, type EarlyAccessLeadPayload } from "@/lib/early-access/lead-schema";
 import { hashIp } from "@/lib/early-access/request-meta";
 import { syncLeadAfterSubmit } from "@/lib/early-access/sync-bridge";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
         email: validation.normalized.email,
         token: persisted.verificationToken,
         locale,
-        baseUrl: new URL(req.url).origin,
+        baseUrl: publicOrigin(req),
       });
       verificationSent = result.sent;
     } catch {

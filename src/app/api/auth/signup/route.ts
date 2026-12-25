@@ -7,6 +7,7 @@ import { safeNextPath } from "@/lib/portal-routing";
 import { isSameOrigin } from "@/lib/request-security";
 import { createClient } from "@/lib/supabase/server";
 import { serviceInsert } from "@/lib/supabase-rpc";
+import { publicOrigin } from "@/lib/request-origin";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
     email,
     password,
     options: {
-      emailRedirectTo: buildAuthCallbackUrl(req.nextUrl.origin, next, "signup"),
+      emailRedirectTo: buildAuthCallbackUrl(publicOrigin(req), next, "signup"),
       data: { account_type: accountType },
     },
   });

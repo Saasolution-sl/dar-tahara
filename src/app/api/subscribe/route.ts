@@ -13,6 +13,7 @@ import { sendConfirmationEmail, isEmailConfigured } from "@/lib/email";
 import { countryFromHeaders } from "@/lib/geo-language";
 import { isLocale, defaultLocale, type Locale } from "@/i18n/config";
 import { featureEnabled } from "@/lib/feature-flags";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
             email: input.email,
             token,
             locale,
-            baseUrl: new URL(req.url).origin,
+            baseUrl: publicOrigin(req),
           });
         }
       } catch {

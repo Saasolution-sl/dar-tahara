@@ -14,6 +14,7 @@ import {
 import { createAssessmentCheckoutSession, isStripeConfigured } from "@/lib/stripe";
 import { getDurationTiers } from "@/lib/subscription-duration-config";
 import type { Locale } from "@/i18n/config";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -148,7 +149,7 @@ export async function POST(req: NextRequest) {
       locale: customer.preferred_language,
       amountCents: quote.assessmentPriceCents,
       preferredDate: value.preferredDate,
-      requestOrigin: req.nextUrl.origin,
+      requestOrigin: publicOrigin(req),
       returnToAccount: true,
     });
     if (!session.url) throw new Error("stripe_checkout_url_missing");

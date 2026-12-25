@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { createAssessmentCheckout } from "@/lib/assessment-checkout";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -8,7 +9,7 @@ function fallbackUrl(req: NextRequest, body: unknown, error: string): URL {
   const locale = body && typeof body === "object" && "locale" in body && typeof body.locale === "string" && isLocale(body.locale)
     ? body.locale
     : "en";
-  const url = new URL(`/${locale}`, req.nextUrl.origin);
+  const url = new URL(`/${locale}`, publicOrigin(req));
   url.searchParams.set("assessment", error);
   url.hash = "calculator";
   return url;
@@ -29,5 +30,5 @@ export async function POST(req: NextRequest) {
   if (!result.ok) {
     return NextResponse.redirect(fallbackUrl(req, body, result.error), { status: 303 });
   }
-  return NextResponse.redirect(new URL(result.applicationUrl, req.nextUrl.origin), { status: 303 });
+  return NextResponse.redirect(new URL(result.applicationUrl, publicOrigin(req)), { status: 303 });
 }

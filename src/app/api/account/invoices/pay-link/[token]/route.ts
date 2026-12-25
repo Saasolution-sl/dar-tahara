@@ -3,6 +3,7 @@ import { serviceSelect, serviceUpdate } from "@/lib/supabase-rpc";
 import { createInvoicePaymentCheckoutSession } from "@/lib/stripe";
 import { isPaymentLinkExpired } from "@/lib/billing-lifecycle";
 import type { Locale } from "@/i18n/config";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,7 @@ type CustomerRow = { email: string; preferred_language: Locale };
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const invalid = () => NextResponse.redirect(new URL("/account/invoices?payment=invalid", req.url));
+  const invalid = () => NextResponse.redirect(new URL("/account/invoices?payment=invalid", publicOrigin(req)));
 
   if (!token || token.length < 20) return invalid();
 
@@ -31,11 +32,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const link = links[0];
   if (!link) return invalid();
 
-  if (link.status === "used") return NextResponse.redirect(new URL("/account/invoices?payment=already_paid", req.url));
-  if (link.status === "invalidated") return NextResponse.redirect(new URL("/account/invoices?payment=already_resolved", req.url));
+  if (link.status === "used") return NextResponse.redirect(new URL("/account/invoices?payment=already_paid", publicOrigin(req)));
+  if (link.status === "invalidated") return NextResponse.redirect(new URL("/account/invoices?payment=already_resolved", publicOrigin(req)));
   if (link.status === "expired" || isPaymentLinkExpired(link.expires_at, new Date())) {
     if (link.status !== "expired") await serviceUpdate("payment_links", `id=eq.${link.id}`, { status: "expired" });
-    return NextResponse.redirect(new URL("/account/invoices?payment=expired", req.url));
+    return NextResponse.redirect(new URL("/account/invoices?payment=expired", publicOrigin(req)));
   }
 
   const invoices = await serviceSelect<InvoiceRow[]>(
@@ -45,13 +46,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   if (!invoice) return invalid();
   if (invoice.status === "paid" || invoice.status === "void") {
     await serviceUpdate("payment_links", `id=eq.${link.id}`, { status: "invalidated", invalidated_at: new Date().toISOString() });
-    return NextResponse.redirect(new URL("/account/invoices?payment=already_resolved", req.url));
+    return NextResponse.redirect(new URL("/account/invoices?payment=already_resolved", publicOrigin(req)));
   }
 
   const outstandingCents = invoice.amount_due_cents - invoice.amount_paid_cents;
   if (outstandingCents <= 0) {
     await serviceUpdate("payment_links", `id=eq.${link.id}`, { status: "invalidated", invalidated_at: new Date().toISOString() });
-    return NextResponse.redirect(new URL("/account/invoices?payment=already_resolved", req.url));
+    return NextResponse.redirect(new URL("/account/invoices?payment=already_resolved", publicOrigin(req)));
   }
 
   const customers = await serviceSelect<CustomerRow[]>(
@@ -69,12 +70,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
       amountCents: outstandingCents,
       invoiceReference: invoice.invoice_number || invoice.id.slice(0, 8).toUpperCase(),
       invoiceType: invoice.invoice_type,
-      requestOrigin: req.nextUrl.origin,
+      requestOrigin: publicOrigin(req),
     });
-    if (!session.url) return NextResponse.redirect(new URL("/account/invoices?payment=error", req.url));
+    if (!session.url) return NextResponse.redirect(new URL("/account/invoices?payment=error", publicOrigin(req)));
     return NextResponse.redirect(session.url);
   } catch (error) {
     console.error("[pay-link]", error instanceof Error ? error.message : "unknown");
-    return NextResponse.redirect(new URL("/account/invoices?payment=error", req.url));
+    return NextResponse.redirect(new URL("/account/invoices?payment=error", publicOrigin(req)));
   }
 }

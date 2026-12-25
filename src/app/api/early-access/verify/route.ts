@@ -3,6 +3,7 @@ import { hashToken, isExpired } from "@/lib/early-access/token";
 import { generateReferralCode, isValidReferralCodeFormat } from "@/lib/early-access/referral";
 import { verifyLeadAfterConfirm } from "@/lib/early-access/verify-service";
 import { isLocale, defaultLocale, type Locale } from "@/i18n/config";
+import { publicOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -14,7 +15,7 @@ export const runtime = "nodejs";
  * and we never reveal whether an unrelated account exists.
  */
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin;
+  const origin = publicOrigin(req);
   const token = req.nextUrl.searchParams.get("token") ?? "";
   const localeParam = req.nextUrl.searchParams.get("locale") ?? "";
   const fallbackLocale: Locale = isLocale(localeParam) ? localeParam : defaultLocale;
